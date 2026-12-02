@@ -1,0 +1,71 @@
+title: オンプレミスOracle Database向け Cloud Protect
+description: Site-to-Site VPN、DNS転送先、Recovery Serviceサブネット、保護ポリシーを構築します。
+schemaVersion: 1.1.0
+version: "20261202"
+locale: "en"
+variableGroups:
+  - title: 配置とアクセス
+    variables:
+      - region
+      - iam_home_region
+      - compartment_id
+      - dba_group_id
+      - name_prefix
+  - title: ネットワーク
+    variables:
+      - vcn_cidr
+      - db_source_cidr
+      - dns_source_cidr
+      - cpe_public_ip
+  - title: バックアップ保護
+    variables:
+      - retention_days
+variables:
+  region:
+    type: string
+    title: ZRCV配置先のOCIリージョン
+    description: "スタックを作成するリージョンと同じ値。例: ap-tokyo-1"
+    required: true
+  iam_home_region:
+    type: string
+    title: IAMホームリージョン
+    description: 顧客テナンシーのIAMホームリージョン
+    required: true
+  compartment_id:
+    type: string
+    title: バックアップ専用コンパートメントOCID
+    required: true
+  dba_group_id:
+    type: string
+    title: Fleet AgentのOCI IAMグループOCID
+    required: true
+  name_prefix:
+    type: string
+    title: OCIリソースの名前の接頭辞
+    default: cloud-protect
+  vcn_cidr:
+    type: string
+    title: OCI側VCNのIPv4 CIDR
+    description: "オンプレミスと重複しない/24。例: 10.246.20.0/24"
+    required: true
+  db_source_cidr:
+    type: string
+    title: オンプレミスDBの送信元CIDR
+    description: 単一ホストなら/32。バックアップ用TCP 2484・8005を許可。
+    required: true
+  dns_source_cidr:
+    type: string
+    title: オンプレミスDNSの転送元CIDR
+    description: 単一サーバーなら/32。DNS用TCP・UDP 53を許可。
+    required: true
+  cpe_public_ip:
+    type: string
+    title: VPN機器の固定パブリックIPv4
+    required: true
+  retention_days:
+    type: integer
+    title: バックアップ保持日数
+    description: 14〜95日の整数。初期値は14日。
+    minimum: 14
+    maximum: 95
+    default: 14

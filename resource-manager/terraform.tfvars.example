@@ -1,0 +1,10 @@
+region          = "ap-tokyo-1"
+iam_home_region = "ap-tokyo-1"
+compartment_id  = "ocid1.compartment.oc1..replace"
+dba_group_id    = "ocid1.group.oc1..replace"
+name_prefix     = "cloud-protect"
+vcn_cidr        = "10.246.20.0/24"
+db_source_cidr  = "10.22.40.21/32"
+dns_source_cidr = "10.22.10.53/32"
+cpe_public_ip   = "192.0.2.10"
+retention_days  = 14
