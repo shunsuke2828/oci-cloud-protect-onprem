@@ -3,28 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cloud Protect バックアップ状況</title>
+<meta name="color-scheme" content="dark">
+<title>Cloud Protect | バックアップ状況</title>
+<link rel="stylesheet" href="/fonts/noto-sans-jp/index.css">
 <link rel="stylesheet" href="/portal.css">
 <script type="module" src="/portal.js"></script>
 </head>
 <body>
 <main>
-  <h1>Cloud Protect バックアップ状況</h1>
+  <header class="page-header">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">C</span><span>Cloud Protect</span></div>
+    <span class="region" id="region">Recovery Service</span>
+  </header>
+  <h1>バックアップ状況</h1>
   <p id="notice" role="status"></p>
-  <div class="facts">
-    <section><h2>最新のバックアップ</h2><p id="latest">読み込み中</p></section>
-    <section><h2>前回成功</h2><p id="success">読み込み中</p></section>
-    <section><h2>OCIの保護状態</h2><p id="health">読み込み中</p></section>
-  </div>
-  <p id="identity"></p>
-  <p id="freshness"></p>
-  <section>
-    <h2>実行履歴</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th scope="col">実行ID</th><th scope="col">種類</th><th scope="col">結果</th><th scope="col">開始</th><th scope="col">終了</th></tr></thead>
-      <tbody id="history"></tbody>
-    </table></div>
+  <section class="flow-panel" aria-labelledby="flow-heading">
+    <div class="panel-heading">
+      <h2 id="flow-heading">リアルタイム REDO</h2>
+      <p class="pill" id="redo-status" data-tone="neutral" role="status">確認中</p>
+    </div>
+    <div class="topology" id="topology" data-motion="paused">
+      <div class="endpoint">
+        <span class="node-icon database" aria-hidden="true"></span>
+        <div><span class="endpoint-title">ソースDB</span><span class="caption">Oracle Database</span></div>
+      </div>
+      <div class="route">
+        <div class="track" aria-hidden="true">
+          <span class="packet"></span><span class="packet"></span><span class="packet"></span>
+        </div>
+        <span class="route-label">REDO</span>
+      </div>
+      <div class="endpoint">
+        <span class="node-icon target" aria-hidden="true"></span>
+        <div><span class="endpoint-title">Recovery Service</span><span class="caption" id="destination">OCI</span></div>
+      </div>
+    </div>
+    <p class="flow-note" id="check-interval">備考　状態確認は60秒ごと</p>
   </section>
+  <div class="facts">
+    <section class="fact"><h2>最新のバックアップ</h2><p id="latest">読み込み中</p></section>
+    <section class="fact"><h2>最終成功時刻 <span>JST</span></h2><p id="success">読み込み中</p></section>
+    <section class="fact"><h2>直近REDO転送確認時刻 <span>JST</span></h2><p id="last-redo">読み込み中</p></section>
+    <section class="fact"><h2>OCIの保護状態</h2><p id="health">読み込み中</p></section>
+  </div>
+  <section class="history-panel" aria-labelledby="history-heading">
+    <div class="panel-heading"><h2 id="history-heading">実行履歴</h2><p id="freshness"></p></div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="バックアップ実行履歴">
+      <table>
+        <thead><tr><th scope="col">実行ID</th><th scope="col">種類</th><th scope="col">結果</th><th scope="col">開始（JST）</th><th scope="col">終了（JST）</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </section>
+  <footer id="identity"></footer>
 </main>
 </body>
 </html>

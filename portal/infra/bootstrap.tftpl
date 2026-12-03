@@ -12,11 +12,12 @@ install -m 0600 /dev/null /etc/cloud-protect-portal/runtime.env
 base64 -d > /etc/cloud-protect-portal/runtime.env <<'PORTAL_SETTINGS'
 ${settings}
 PORTAL_SETTINGS
-base64 -d > /tmp/portal-source.tar.gz <<'PORTAL_SOURCE'
+base64 -d > /tmp/portal-source.tar.br <<'PORTAL_SOURCE'
 ${payload}
 PORTAL_SOURCE
-echo '${digest}  /tmp/portal-source.tar.gz' | sha256sum --check -
-tar -xzf /tmp/portal-source.tar.gz -C /opt/cloud-protect-portal
+echo '${digest}  /tmp/portal-source.tar.br' | sha256sum --check -
+node -e 'process.stdin.pipe(require("node:zlib").createBrotliDecompress()).pipe(process.stdout)' < /tmp/portal-source.tar.br |
+  tar -xf - -C /opt/cloud-protect-portal
 cd /opt/cloud-protect-portal
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build

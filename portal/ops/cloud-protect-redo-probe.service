@@ -1,0 +1,18 @@
+[Unit]
+Description=Cloud Protect online REDO acknowledgement probe
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=oracle
+EnvironmentFile=/etc/cloud-protect-collector/redo-probe.env
+WorkingDirectory=/
+RuntimeDirectory=cloud-protect-redo-probe
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 /usr/local/libexec/cloud-protect-redo-probe.py ${RECOVERY_CIDR} ${PORTAL_ENDPOINT} /etc/cloud-protect-collector ${RECOVERY_PORT}
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+TimeoutStartSec=50s

@@ -7,7 +7,7 @@ output "portal_handoff" {
     region               = var.region
     recovery_compartment = local.recovery_compartment
     protected_database   = var.protected_database_id == "" ? null : var.protected_database_id
-    app_sha256           = filesha256("${path.module}/portal-source.tar.gz")
+    app_sha256           = filesha256("${path.module}/portal-source.tar.br")
     viewer_port          = 443
     collector_port       = 9443
   }

@@ -121,8 +121,8 @@ resource "oci_core_instance" "portal" {
   }
   metadata = merge({
     user_data = base64gzip(templatefile("${path.module}/bootstrap.tftpl", {
-      payload = filebase64("${path.module}/portal-source.tar.gz")
-      digest  = filesha256("${path.module}/portal-source.tar.gz")
+      payload = filebase64("${path.module}/portal-source.tar.br")
+      digest  = filesha256("${path.module}/portal-source.tar.br")
       settings = base64encode(join("\n", [
         "OCI_REGION=${var.region}",
         "OCI_COMPARTMENT_ID=${local.recovery_compartment}",

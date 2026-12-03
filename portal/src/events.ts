@@ -34,9 +34,13 @@ export function createStore(path: string) {
       receivedAt TEXT NOT NULL, PRIMARY KEY (dbId, runId)
     );
     CREATE TABLE IF NOT EXISTS collectors (dbId TEXT PRIMARY KEY, seenAt TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS redo_observations (dbId TEXT PRIMARY KEY, observedAt TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS runs_time ON backup_runs(dbId, startedAt DESC);
     CREATE INDEX IF NOT EXISTS runs_success ON backup_runs(dbId, status, endedAt DESC);`);
   const beat = db.prepare("INSERT INTO collectors VALUES (?, ?) ON CONFLICT(dbId) DO UPDATE SET seenAt=excluded.seenAt");
+  const observeRedo = db.prepare(`INSERT INTO redo_observations VALUES (?, ?)
+    ON CONFLICT(dbId) DO UPDATE SET observedAt=excluded.observedAt`);
+  const lastRedo = db.prepare("SELECT observedAt FROM redo_observations WHERE dbId=?");
   const save = db.prepare(`INSERT INTO backup_runs VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(dbId, runId) DO UPDATE SET kind=excluded.kind, status=excluded.status,
       startedAt=excluded.startedAt, endedAt=excluded.endedAt, receivedAt=excluded.receivedAt
@@ -46,6 +50,8 @@ export function createStore(path: string) {
         OR backup_runs.startedAt != excluded.startedAt OR backup_runs.endedAt IS NOT excluded.endedAt)`);
   return {
     heartbeat: (id: string) => { beat.run(id, new Date().toISOString()); },
+    observeRedo: (id: string) => { observeRedo.run(id, new Date().toISOString()); },
+    lastRedo: (id: string) => (lastRedo.get(id)?.observedAt as string | undefined) ?? null,
     save(id: string, run: BackupEvent) {
       save.run(id, run.runId, run.kind, run.status, run.startedAt, run.endedAt, new Date().toISOString());
     },

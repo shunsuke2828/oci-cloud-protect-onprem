@@ -22,7 +22,11 @@ OCI側だけの確認では、保護DBの表示は「未設定」、実行履歴
 - DBAが実際のFleet Agentの初回L0・定期バックアップの記録をRMAN履歴と照合し、ジョブ単位の専用ログに合う収集プロファイルを用意します。[collector.example.json](ops/collector.example.json) の正規表現は架空ログの例です。実機で確認した開始行・終了行の形式、タイムゾーン、ログの範囲に置き換えてから使います。結果を受けるサーバーのURLと証明書、ローカル状態ファイルも設定します。
 - オンプレの監視用OSユーザーに対象ログの読み取り権限を付与します。Node.js 22.13以降で `npm ci && npm run build` した成果物から、既存運用に合わせて `node dist/src/collector.js /path/to/collector.json` を1分間隔かつ単一起動で実行します。例のsystemd設定はローカル状態を永続化します。バックアップのスケジュールとDB権限は変更不要です。収集は過去7日以内に更新された、設定と一致する最大4 MiBのジョブ単位ログを対象にします。実行結果の元データが識別できない場合に成功を推測しません。
 
-`POST /api/collector/events` と `POST /api/collector/heartbeat` はTCP 9443の相互TLSリスナーで受け付けます。画面の参照APIは `GET /api/summary` と `GET /api/protection` です。ジョブ結果は保護DBと実行IDの組でSQLiteに保存し、直近50件を表示します。最終成功時刻は履歴全体から算出します。最終受信から3分を過ぎると更新停止を示します。バックアップの成功と実リストアの確認は別々に記録します。
+`POST /api/collector/events`、`POST /api/collector/heartbeat`、`POST /api/collector/redo` はTCP 9443の相互TLSリスナーで受け付けます。画面の参照APIは `GET /api/summary` と `GET /api/protection` です。ジョブ結果は保護DBと実行IDの組でSQLiteに保存し、直近50件を表示します。最終成功時刻は履歴全体から算出します。最終受信から3分を過ぎると更新停止を示します。バックアップの成功と実リストアの確認は別々に記録します。
+
+リアルタイムREDOは、OCIで設定が有効で、OCIの受信状態または直近の転送確認が得られたときにアニメーションを表示します。Linuxの単一インスタンスでは、OCIの集計を補うために `ops/probe-redo.py` と同梱のsystemdユニットをDBホストで利用できます。観測処理は60秒ごとに同じOracle転送プロセスのオンラインREDO位置と、Recovery Service向けTCP接続で確認応答済みのバイト数を比較します。両方が進んだときだけ、既存のコレクター認証でポータルへ通知します。通知は150秒間、アニメーションの判定に使われます。ポータルも60秒ごとに照会し、最後に通知を受けた時刻をJSTで表示します。画面を開いたまま更新でき、取得エラーの際は最後に確認できた時刻が残ります。
+
+観測処理を使う場合は、DBホストの `/etc/cloud-protect-collector/redo-probe.env` に `ORACLE_SID`、`ORACLE_HOME`、`RECOVERY_CIDR`、`RECOVERY_PORT`、`PORTAL_ENDPOINT` を設定します。コレクターの証明書と秘密鍵は同じディレクトリの `portal-ca.crt`、`client.crt`、`client.key` を使用します。スクリプトを `/usr/local/libexec/cloud-protect-redo-probe.py` に配置し、DB所有者で実行する同梱タイマーを有効にします。
 
 ## 運用者向けのOracle Recovery MCP
 

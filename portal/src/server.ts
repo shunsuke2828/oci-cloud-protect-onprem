@@ -12,6 +12,8 @@ const env = process.env;
 const id = env.PROTECTED_DATABASE_ID || "";
 const compartment = env.OCI_COMPARTMENT_ID || "";
 const region = env.OCI_REGION || "";
+const refreshIntervalSeconds = 60;
+const redoConfirmationTtlMs = 150_000;
 const config = env.PORTAL_CONFIG ? JSON.parse(readFileSync(env.PORTAL_CONFIG, "utf8")) as
   { origin: string; issuer: string; clientId: string; clientSecret: string; allowedSubjects: string[];
     tlsCert: string; tlsKey: string; collectorCA?: string; collectorFingerprint?: string } : undefined;
@@ -22,7 +24,7 @@ for (const app of [web, ingest]) {
   app.disable("x-powered-by");
   app.use((_req, res, next) => {
     res.set({"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
+      "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});
     next();
   });
 }
@@ -40,7 +42,8 @@ const protection = async () => {
       if (database.compartmentId !== compartment) throw new Error("Outside configured compartment");
       fetchedAt = new Date().toISOString();
       return {state: "available", region, protectedDatabaseId: id, health: database.health ?? null,
-        lifecycle: database.lifecycleState ?? null, realTimeProtection: database.isRedoLogsShipped ?? null, fetchedAt};
+        lifecycle: database.lifecycleState ?? null, realTimeProtection: database.isRedoLogsShipped ?? null,
+        realTimeRedoEnabled: database.metrics?.isRedoLogsEnabled ?? null, fetchedAt};
     } finally { client.close(); }
   } catch {
     return {state: "unavailable", region, protectedDatabaseId: id, fetchedAt};
@@ -48,7 +51,7 @@ const protection = async () => {
 };
 let latest: {at: number; value: ReturnType<typeof protection>} | undefined;
 const getProtection = () => {
-  if (!latest || Date.now() - latest.at >= 60_000) latest = {at: Date.now(), value: protection()};
+  if (!latest || Date.now() - latest.at >= refreshIntervalSeconds * 1000) latest = {at: Date.now(), value: protection()};
   return latest.value;
 };
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -111,10 +114,18 @@ if (config) {
 }
 web.get("/healthz", (_req, res) => { res.json({status: "ok", mode: config ? "private" : "bootstrap", collectorEnabled: Boolean(id && config?.collectorCA)}); });
 web.get("/api/summary", (_req, res) => { res.json(store.summary(id)); });
-web.get("/api/protection", async (_req, res) => { res.json(await getProtection()); });
+web.get("/api/protection", async (_req, res) => {
+  const protection = await getProtection();
+  const lastRedoAt = store.lastRedo(id);
+  res.json({...protection, lastRedoAt, refreshIntervalSeconds,
+    redoAcknowledged: lastRedoAt !== null && Date.now() - Date.parse(lastRedoAt) < redoConfirmationTtlMs});
+});
 web.get("/", (_req, res) => { res.sendFile(resolve(root, "web/index.html")); });
 web.get("/portal.css", (_req, res) => { res.sendFile(resolve(root, "web/portal.css")); });
 web.get("/portal.js", (_req, res) => { res.sendFile(resolve(root, "dist/web/portal.js")); });
+const fontRoot = resolve(root, "node_modules/@fontsource-variable/noto-sans-jp");
+web.get("/fonts/noto-sans-jp/index.css", (_req, res) => { res.sendFile(resolve(fontRoot, "index.css")); });
+web.use("/fonts/noto-sans-jp/files", express.static(resolve(fontRoot, "files"), {index: false, redirect: false}));
 
 ingest.use((req: Request, res: Response, next: NextFunction) => {
   const socket = req.socket as TLSSocket;
@@ -127,6 +138,10 @@ ingest.use((req: Request, res: Response, next: NextFunction) => {
 });
 ingest.use(express.json({limit: "16kb"}));
 ingest.post("/api/collector/heartbeat", (_req, res) => { store.heartbeat(id); res.sendStatus(204); });
+ingest.post("/api/collector/redo", (_req, res) => {
+  store.observeRedo(id);
+  res.sendStatus(204);
+});
 ingest.post("/api/collector/events", (req, res) => {
   const event = parseEvent(req.body);
   if (!event) { res.sendStatus(400); return; }
@@ -140,9 +155,8 @@ for (const app of [web, ingest]) {
     res.sendStatus(code);
   });
 }
-if (!config) {
-  web.listen(8080, "127.0.0.1");
-} else {
+if (!config) web.listen(8080, "127.0.0.1");
+if (config) {
   const tls = {key: readFileSync(config.tlsKey), cert: readFileSync(config.tlsCert), minVersion: "TLSv1.2" as const};
   createServer(tls, web).listen(443, "0.0.0.0");
   if (id && config.collectorCA && config.collectorFingerprint) {

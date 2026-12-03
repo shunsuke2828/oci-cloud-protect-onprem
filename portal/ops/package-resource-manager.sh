@@ -5,21 +5,25 @@ target=${1:-"$root/cloud-protect-portal-resource-manager.zip"}
 python3 - "$root" "$target" <<'PY'
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
-import base64, gzip, hashlib, io, sys, tarfile
+import base64, gzip, hashlib, io, subprocess, sys, tarfile
 
 root, target = map(Path, sys.argv[1:])
 app = ("package.json", "package-lock.json", "tsconfig.json", "src/events.ts", "src/server.ts",
        "web/index.html", "web/portal.ts", "web/portal.css")
 archive = io.BytesIO()
-with gzip.GzipFile(fileobj=archive, mode="wb", mtime=0) as compressed:
-    with tarfile.open(fileobj=compressed, mode="w") as tf:
-        for name in app:
-            payload = (root / name).read_bytes()
-            entry = tarfile.TarInfo(name)
-            entry.size = len(payload)
-            tf.addfile(entry, io.BytesIO(payload))
+with tarfile.open(fileobj=archive, mode="w") as tf:
+    for name in app:
+        payload = (root / name).read_bytes()
+        entry = tarfile.TarInfo(name)
+        entry.size = len(payload)
+        tf.addfile(entry, io.BytesIO(payload))
 infra = (".terraform.lock.hcl", "versions.tf", "main.tf", "variables.tf", "outputs.tf", "schema.yaml", "bootstrap.tftpl")
-bundle = archive.getvalue()
+bundle = subprocess.check_output(["node", "-e", """
+const fs = require("node:fs");
+const zlib = require("node:zlib");
+const params = {[zlib.constants.BROTLI_PARAM_QUALITY]: 11};
+process.stdout.write(zlib.brotliCompressSync(fs.readFileSync(0), {params}));
+"""], input=archive.getvalue())
 bootstrap = (root / "infra/bootstrap.tftpl").read_bytes()
 # OCI counts the encoded metadata. Leave room for the base64-encoded stack configuration.
 sample = bootstrap.replace(b"${payload}", base64.b64encode(bundle)).replace(
@@ -34,6 +38,6 @@ def put(z, name, data):
 with ZipFile(target, "w") as z:
     for name in infra:
         put(z, name, (root / "infra" / name).read_bytes())
-    put(z, "portal-source.tar.gz", bundle)
+    put(z, "portal-source.tar.br", bundle)
 print(f"{target} ({len(bundle)} bytes app bundle, <= {encoded_ceiling} bytes encoded metadata)")
 PY
