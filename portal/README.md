@@ -4,7 +4,9 @@ Cloud Protectに登録したオンプレミスDB 1台について、初回L0・�
 
 ## Resource Manager
 
-1. [ポータル用ZIP](cloud-protect-portal-resource-manager.zip)をアップロードし、リージョン、IAMホームリージョン、コンパートメント、Availability Domain、Oracle Linux 9のx86-64イメージを指定します。Terraform 1.5.xでPlanとApplyを実行します。
+[![Deploy to Oracle Cloud — 状況ポータル](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/releases/download/v0.1.0/cloud-protect-portal-resource-manager.zip)
+
+1. ボタンからスタック作成画面を開き、リージョン、IAMホームリージョン、コンパートメント、Availability Domain、Oracle Linux 9のx86-64イメージを指定します。Terraform 1.5.xを選び、「Run apply（適用の実行）」の選択を外してスタックを作成します。Planを確認してからApplyします。
 2. OCI側だけを構築する場合は、保護DB・既存サブネット・受信CIDRを空欄にします。専用VCNとNATを使う非公開Computeに配置され、ポータルはVM内の `127.0.0.1:8080` で起動します。Computeのシリアルコンソール履歴で `CLOUD_PROTECT_PORTAL_SMOKE_OK` を確認します。起動処理は画面、JavaScript、状態API、受信停止状態を照合したうえで、この行を出力します。失敗の詳細はVM内の `/var/log/cloud-protect-portal-bootstrap.log` に記録されます。
 3. Terraform出力 `portal_handoff` で、Compute、プライベートIP、サブネット、リージョン、Recovery Serviceコンパートメント、アプリのSHA-256、保護DB OCID（登録後）を引き渡します。OCI ConsoleのApplyジョブの「出力」またはResource Manager APIから参照できます。 [ジョブ出力の取得](https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Tasks/list-job-outputs.htm)
 

@@ -11,8 +11,14 @@
 
 ## OCI Resource Managerで使う
 
+| Cloud Protect基盤 | 状況ポータル |
+| --- | --- |
+| [![Deploy to Oracle Cloud — Cloud Protect基盤](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/releases/download/v0.1.0/cloud-protect-resource-manager.zip) | [![Deploy to Oracle Cloud — 状況ポータル](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/releases/download/v0.1.0/cloud-protect-portal-resource-manager.zip) |
+
+ボタンを押すと、対象ZIPが選択された状態でOCI Consoleのスタック作成画面が開きます。
+
 1. 顧客テナンシーに専用コンパートメントとFleet AgentのAPI署名ユーザーおよび所属IAMグループを用意する。Resource Managerの実行主体には、そのコンパートメントのネットワーク、Recovery Service、IAMポリシーを作成する権限が必要。IAMポリシーを作るテナンシーのホームリージョンと、ZRCVを置くリージョンを確認する。
-2. ZRCVを置くリージョンのResource ManagerでZIPからスタックを作る。「変数の構成」でヒアリング回答と構築に必要な値を入力し、Planを確認してからApplyする。IAMの権限伝播中にRecovery Service作成が権限エラーになった場合は、ポリシーと実行主体を確認し、権限反映後にPlanを見直してからApplyを再実行する。
+2. ZRCVを置くリージョンを選び、Cloud Protect基盤のスタックを作る。「変数の構成」でヒアリング回答と構築に必要な値を入力する。先に差分を確認するため、作成画面で「Run apply（適用の実行）」の選択を外し、スタック作成後にPlanを確認してからApplyする。IAMの権限伝播中にRecovery Service作成が権限エラーになった場合は、ポリシーと実行主体を確認し、権限反映後にPlanを見直してからApplyを再実行する。
 3. `network_handoff` のトンネルIP、Recovery Serviceサブネット、DNSリスナーIPをネットワーク担当へ渡す。OCI Consoleから両トンネルのCPE構成情報を取得し、既存機器に接続先、IKEv2、静的ルーティング、事前共有キーを設定する。事前共有キーはOCIで生成される。Resource ManagerのTerraform stateとジョブログへのアクセスは、作業に必要な担当者に限定する。両トンネルの状態、DB・DNSへの戻り経路、DNS転送を確認する。
 4. `dba_registration` の識別子と承認済みの署名プロファイルをDBAに渡す。オンプレミスホストからOCI APIへの外向きHTTPSは、顧客の既存経路を使う。DBAはコマンド集に沿って事前検証と初回L0を実施し、「検証結果」タブを記入する。
 
