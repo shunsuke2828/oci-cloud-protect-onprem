@@ -4,6 +4,8 @@
 
 Cloud Protect基盤と状況ポータルをまとめて構築する場合は、[統合Resource Manager ZIP](cloud-protect-unified-resource-manager.zip)と[統合スタック手順](unified/README.md)を使う。接続方式の既定値は `deferred`。VPN機器の情報がなくてもOCI側を先行構築できる。
 
+[![Deploy to Oracle Cloud — Cloud Protect統合スタック](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/raw/a6c75aaa719097ccba44411330d24a081a28837a/cloud-protect-unified-resource-manager.zip)
+
 | 担当 | 使う成果物 | 到達点 |
 | --- | --- | --- |
 | 営業・顧客担当 | Resource Managerの「変数の構成」 · [記入用Excel](onprem-discovery.xlsx) | DBの適合性、回線と保管要件、配置先、担当を整理。ExcelはOCI開設前の打合せや結果の記録にも使える |
@@ -12,12 +14,6 @@ Cloud Protect基盤と状況ポータルをまとめて構築する場合は、[
 | 運用者 | [バックアップ状況ポータルとMCP](portal/README.md) · [ポータル用Resource Manager ZIP](portal/cloud-protect-portal-resource-manager.zip) | 実行結果とOCIの保護状態を表示し、運用者がOracle Recovery MCPで調査 |
 
 ## Cloud Protect基盤を個別に構築する
-
-| Cloud Protect基盤 | 状況ポータル |
-| --- | --- |
-| [![Deploy to Oracle Cloud — Cloud Protect基盤](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/releases/download/v0.1.0/cloud-protect-resource-manager.zip) | [![Deploy to Oracle Cloud — 状況ポータル](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/releases/download/v0.1.0/cloud-protect-portal-resource-manager.zip) |
-
-ボタンを押すと、対象ZIPが選択された状態でOCI Consoleのスタック作成画面が開きます。
 
 1. 顧客テナンシーに専用コンパートメントとFleet AgentのAPI署名ユーザーおよび所属IAMグループを用意する。Resource Managerの実行主体には、そのコンパートメントのネットワーク、Recovery Service、IAMポリシーを作成する権限が必要。IAMポリシーを作るテナンシーのホームリージョンと、ZRCVを置くリージョンを確認する。
 2. ZRCVを置くリージョンを選び、Cloud Protect基盤のスタックを作る。「変数の構成」でヒアリング回答と構築に必要な値を入力する。先に差分を確認するため、作成画面で「Run apply（適用の実行）」の選択を外し、スタック作成後にPlanを確認してからApplyする。IAMの権限伝播中にRecovery Service作成が権限エラーになった場合は、ポリシーと実行主体を確認し、権限反映後にPlanを見直してからApplyを再実行する。
