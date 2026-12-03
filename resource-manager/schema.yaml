@@ -1,17 +1,45 @@
 title: オンプレミスOracle Database向け Cloud Protect
-description: Site-to-Site VPN、DNS転送先、Recovery Serviceサブネット、保護ポリシーを構築します。
+description: 初回ヒアリングの回答を記録し、Site-to-Site VPN、DNS転送先、Recovery Serviceサブネット、保護ポリシーを構築します。
 schemaVersion: 1.1.0
-version: "20261202"
+version: "20261203"
 locale: "en"
 variableGroups:
-  - title: 配置とアクセス
+  - title: 初回ヒアリング｜案件・体制
+    variables:
+      - discovery_project
+      - discovery_oci_readiness
+      - discovery_objective
+      - discovery_roles
+  - title: 初回ヒアリング｜対象データベース
+    variables:
+      - discovery_db_identifier
+      - discovery_db_release
+      - discovery_db_platform
+      - discovery_db_capacity
+      - discovery_archive_redo
+      - discovery_archivelog_tde
+      - discovery_fleet_agent
+      - discovery_current_backups
+  - title: 初回ヒアリング｜回線・時間枠
+    variables:
+      - discovery_vpn_device
+      - discovery_site_cidrs
+      - discovery_api_egress
+      - discovery_backup_window
+  - title: 初回ヒアリング｜保管・復旧・運用
+    variables:
+      - discovery_data_residency
+      - discovery_recovery_targets
+      - discovery_operations
+      - discovery_realtime_redo
+  - title: OCI配置とアクセス
     variables:
       - region
       - iam_home_region
       - compartment_id
       - dba_group_id
       - name_prefix
-  - title: ネットワーク
+  - title: ネットワーク構成
     variables:
       - vcn_cidr
       - db_source_cidr
@@ -69,3 +97,103 @@ variables:
     minimum: 14
     maximum: 95
     default: 14
+  discovery_project:
+    type: string
+    title: 顧客・案件・対象拠点
+    description: "案件IDや拠点の呼称など、社内で照合できる識別子を入力。"
+    required: false
+  discovery_oci_readiness:
+    type: string
+    title: OCI契約・テナンシーの準備状況
+    description: "未契約の場合は顧客名義での開設担当と予定日。"
+    required: false
+  discovery_objective:
+    type: string
+    title: 導入目的と期限
+    description: "遠隔バックアップ、復旧訓練、監査、OCI移行の事前検証など。"
+    required: false
+  discovery_roles:
+    type: string
+    title: 承認者・作業担当
+    description: "DBA、ネットワーク担当、OCI IAM管理者、復旧判定者を役割名で入力。"
+    required: false
+  discovery_db_identifier:
+    type: string
+    title: 対象DBの識別子
+    description: "DB_UNIQUE_NAME、CDB／PDB構成、保護対象の業務。"
+    required: false
+  discovery_db_release:
+    type: string
+    title: DBバージョン・RU・COMPATIBLE
+    description: "dba/preflight.sqlの結果を参照。例 19c RU 19.27、COMPATIBLE 19.0.0。"
+    required: false
+  discovery_db_platform:
+    type: string
+    title: DBホストのOS・アーキテクチャ・構成
+    description: "例 Linux x86-64、単一構成またはRAC、PrimaryまたはStandby、ASMまたはファイルシステム。"
+    required: false
+  discovery_db_capacity:
+    type: string
+    title: データファイル容量・使用量
+    description: "割当・使用容量と、分かれば現行の初回フルバックアップ実測をGiBで入力。"
+    required: false
+  discovery_archive_redo:
+    type: string
+    title: 直近7日間のアーカイブREDO量
+    description: "平常日・ピーク日をGiB/日で入力。RACは全スレッド分。"
+    required: false
+  discovery_archivelog_tde:
+    type: string
+    title: ARCHIVELOG・TDEウォレット状態
+    description: "CDB／PDBごとのOPEN状態とキーストア方式。パスワードは記入しない。"
+    required: false
+  discovery_fleet_agent:
+    type: string
+    title: Fleet Agent・SBT・DB権限
+    description: "SQLcl導入可否、libra.soの有無、SYSBACKUPとDBホスト管理権限の手配状況。"
+    required: false
+  discovery_current_backups:
+    type: string
+    title: 現行のRMAN・バックアップ製品
+    description: "保管先、スケジュール、運用担当、RMANチャネル変更の影響。"
+    required: false
+  discovery_vpn_device:
+    type: string
+    title: 既存VPN機器とトンネル要件
+    description: "メーカー、機種、OS、ルートベースIKEv2、静的経路、2トンネルの可否。NATやIKE識別子の差異も記録。"
+    required: false
+  discovery_site_cidrs:
+    type: string
+    title: 拠点・社内ネットワークのCIDR
+    description: "OCIのVCN候補と重複しうる接続先も記録。DB・DNSの実際の送信元とVCNのCIDRは「ネットワーク構成」へ入力。"
+    required: false
+  discovery_api_egress:
+    type: string
+    title: DBホストからOCI APIへのHTTPS
+    description: "TCP 443の外向き経路、プロキシや通信制限の有無。"
+    required: false
+  discovery_backup_window:
+    type: string
+    title: バックアップ可能時間と実効上り帯域
+    description: "初回L0・定期バックアップ・復旧の時間枠とタイムゾーン、実効上りMbps、業務時間の制約。"
+    required: false
+  discovery_data_residency:
+    type: string
+    title: データ保管・監査要件
+    description: "国内保管、暗号化、保持ロックの要否と承認状況。決定したリージョンと保持日数は「OCI配置とアクセス」「バックアップ保護」へ入力。"
+    required: false
+  discovery_recovery_targets:
+    type: string
+    title: RPO・RTO・復旧検証の合格条件
+    description: "許容データ損失時間、復旧目標時間、隔離した復旧先、業務照合、判定日。"
+    required: false
+  discovery_operations:
+    type: string
+    title: メンテナンス枠・障害通知
+    description: "バックアップの開始・中止基準、通知ルート、定期運用の担当。"
+    required: false
+  discovery_realtime_redo:
+    type: string
+    title: リアルタイムREDOの要否
+    description: "RPO、通信量、費用を照合して要否を記録。実際の有効化はDB登録時に別途実施。"
+    required: false
