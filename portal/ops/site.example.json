@@ -1,0 +1,11 @@
+{
+  "origin": "https://portal.example.com",
+  "issuer": "https://identity.example.com",
+  "clientId": "replace-with-client-id",
+  "clientSecret": "replace-via-approved-secret-delivery",
+  "allowedSubjects": ["replace-with-operator-subject"],
+  "tlsCert": "/etc/cloud-protect-portal/server.crt",
+  "tlsKey": "/etc/cloud-protect-portal/server.key",
+  "collectorCA": "/etc/cloud-protect-portal/collector-ca.crt",
+  "collectorFingerprint": "replace-with-certificate-sha256-hex"
+}

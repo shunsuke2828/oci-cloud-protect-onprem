@@ -1,0 +1,17 @@
+[Unit]
+Description=Read Cloud Protect job results and report to the private portal
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=cloud-protect-collector
+Group=cloud-protect-collector
+StateDirectory=cloud-protect-collector
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /opt/cloud-protect-collector/dist/src/collector.js /etc/cloud-protect-collector/collector.json
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+TimeoutStartSec=60

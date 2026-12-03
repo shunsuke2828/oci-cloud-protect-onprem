@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "oci-recovery": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["oracle.oci-recovery-mcp-server@3.1.0"],
+      "env": {"OCI_CONFIG_PROFILE": "recovery-readonly"}
+    }
+  }
+}

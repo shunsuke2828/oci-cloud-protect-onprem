@@ -1,0 +1,16 @@
+{
+  "endpoint": "https://portal.example.com:9443/",
+  "caFile": "/etc/cloud-protect-collector/portal-ca.crt",
+  "certificateFile": "/etc/cloud-protect-collector/client.crt",
+  "keyFile": "/etc/cloud-protect-collector/client.key",
+  "stateFile": "/var/lib/cloud-protect-collector/state.json",
+  "logGlob": "/var/log/cloud-protect-example/*.log",
+  "utcOffset": "+09:00",
+  "startPattern": "^(?<startedAt>[0-9 :\\-]{19}) CloudProtect (?<runId>[A-Za-z0-9_.-]+) (?<kind>L[01]|ARCHIVELOG)$",
+  "outcomes": [
+    {"pattern": "^CloudProtect RUNNING$", "status": "running"},
+    {"pattern": "^(?<endedAt>[0-9 :\\-]{19}) CloudProtect SUCCESS$", "status": "succeeded"},
+    {"pattern": "^(?<endedAt>[0-9 :\\-]{19}) CloudProtect WARNING$", "status": "warning"},
+    {"pattern": "^(?<endedAt>[0-9 :\\-]{19}) CloudProtect FAILED$", "status": "failed"}
+  ]
+}

@@ -1,0 +1,82 @@
+title: Cloud Protect バックアップ状況ポータル
+description: オンプレミスOracle Databaseのバックアップ状況ポータルをOCI Computeへ配置します。
+schemaVersion: 1.1.0
+locale: en
+variableGroups:
+  - title: OCI配置
+    variables: [region, iam_home_region, compartment_id, availability_domain, image_id, name_prefix, shape]
+  - title: ネットワーク
+    variables: [existing_subnet_id, standalone_vcn_cidr, viewer_cidrs, collector_cidrs, operator_cidrs, operator_ssh_public_key]
+  - title: Recovery Service（登録後に使用）
+    variables: [protected_database_id, recovery_compartment_id, portal_dynamic_group_id]
+variables:
+  region:
+    type: string
+    title: ポータルを置くリージョン
+    required: true
+  iam_home_region:
+    type: string
+    title: IAMホームリージョン
+    required: true
+  compartment_id:
+    type: string
+    title: ポータル配置先コンパートメントOCID
+    required: true
+  availability_domain:
+    type: string
+    title: ComputeのAvailability Domain名
+    required: true
+  image_id:
+    type: string
+    title: Oracle Linux 9 x86-64イメージOCID
+    required: true
+  name_prefix:
+    type: string
+    title: リソース名接頭辞
+    default: cloud-protect-portal
+  shape:
+    type: string
+    title: x86-64 Flexシェイプ
+    default: VM.Standard.E5.Flex
+  existing_subnet_id:
+    type: string
+    title: 既存のポータル用プライベートサブネットOCID
+    description: 空欄なら受信経路のない検証用VCNを作ります。
+  standalone_vcn_cidr:
+    type: string
+    title: 検証用VCN CIDR
+    default: 10.248.80.0/24
+  viewer_cidrs:
+    type: array
+    items:
+      type: string
+    title: 閲覧者の送信元CIDR
+    description: 既存サブネットで運用する場合にTCP 443を許可する範囲。
+  collector_cidrs:
+    type: array
+    items:
+      type: string
+    title: オンプレ収集処理の送信元CIDR
+    description: 既存サブネットで運用する場合にTCP 9443を許可する範囲。
+  operator_cidrs:
+    type: array
+    items:
+      type: string
+    title: 管理端末または踏み台の送信元CIDR
+    description: SSHで運用設定を投入する場合にTCP 22を許可する範囲。
+  operator_ssh_public_key:
+    type: string
+    title: 管理用SSH公開鍵
+    description: OpenSSH形式で1行。秘密鍵は入力しません。
+  protected_database_id:
+    type: string
+    title: Recovery Service保護DB OCID
+    description: 初回デプロイ時は空欄。DBを登録してから指定します。
+  recovery_compartment_id:
+    type: string
+    title: Recovery Service側のコンパートメントOCID
+    description: ポータルの配置先と同じ場合は空欄。
+  portal_dynamic_group_id:
+    type: string
+    title: ポータル専用の動的グループOCID
+    description: OCIから保護状態を取得する場合は指定します。

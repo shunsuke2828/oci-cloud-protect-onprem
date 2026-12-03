@@ -1,0 +1,22 @@
+{
+  "name": "cloud-protect-portal",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.13"},
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/src/portal.test.js"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "oci-common": "2.148.0",
+    "oci-recovery": "2.148.0",
+    "openid-client": "6.8.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.19.15",
+    "typescript": "5.9.3"
+  }
+}

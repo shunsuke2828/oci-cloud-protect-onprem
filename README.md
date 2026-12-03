@@ -7,6 +7,7 @@
 | 営業・顧客担当 | Resource Managerの「変数の構成」 · [記入用Excel](onprem-discovery.xlsx) | DBの適合性、回線と保管要件、配置先、担当を整理。ExcelはOCI開設前の打合せや結果の記録にも使える |
 | OCI・ネットワーク担当 | [Resource Manager用ZIP](cloud-protect-resource-manager.zip) · [Terraformソース](resource-manager/main.tf) | OCI側のVPN、DNS、ZRCV、IAMを構築し、引き渡し情報を取得 |
 | DBA | [コマンド集](dba/README.md) · [事前照会SQL](dba/preflight.sql) · [疎通確認](dba/check-network.sh) | DBの前提確認、保護登録、初回L0、復旧可能範囲を確認 |
+| 運用者 | [バックアップ状況ポータルとMCP](portal/README.md) · [ポータル用Resource Manager ZIP](portal/cloud-protect-portal-resource-manager.zip) | 実行結果とOCIの保護状態を表示し、運用者がOracle Recovery MCPで調査 |
 
 ## OCI Resource Managerで使う
 

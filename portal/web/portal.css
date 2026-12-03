@@ -1,0 +1,13 @@
+:root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; background: #f3f5f3; color: #202c29; }
+body { margin: 0; border-top: .4rem solid #335d4f; }
+main { max-width: 65rem; padding: clamp(1rem, 4vw, 3rem); margin: auto; }
+h1 { font-size: clamp(1.65rem, 4vw, 2.4rem); letter-spacing: -.03em; }
+h2 { font-size: 1rem; margin: 0 0 .75rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(13rem,1fr)); gap: 1rem; }
+section { padding: 1.1rem; background: #fff; border: 1px solid #d7dfd9; border-radius: .6rem; }
+section p { margin: 0; font-weight: 650; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; }
+td, th { padding: .6rem; border-bottom: 1px solid #dce4df; white-space: nowrap; }
+#identity { overflow-wrap: anywhere; font-size: .86rem; }
+#notice:not(:empty) { padding: .7rem; border-left: .25rem solid #9b632f; background: #fff7eb; }
