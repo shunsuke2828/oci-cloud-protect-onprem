@@ -4,7 +4,7 @@
 
 Cloud Protect基盤と状況ポータルをまとめて構築する場合は、[統合Resource Manager ZIP](cloud-protect-unified-resource-manager.zip)と[統合スタック手順](unified/README.md)を使う。接続方式の既定値は `deferred`。VPN機器の情報がなくてもOCI側を先行構築できる。
 
-[![Deploy to Oracle Cloud — Cloud Protect統合スタック](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/raw/a6c75aaa719097ccba44411330d24a081a28837a/cloud-protect-unified-resource-manager.zip)
+[![Deploy to Oracle Cloud — Cloud Protect統合スタック](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/raw/a76ec61a4a2b2f7da886060d0733bad5c3f916da/cloud-protect-unified-resource-manager.zip)
 
 | 担当 | 使う成果物 | 到達点 |
 | --- | --- | --- |
