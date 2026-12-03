@@ -42,6 +42,8 @@ variableGroups:
   - title: ネットワーク構成
     variables:
       - vcn_cidr
+      - connection_mode
+      - existing_drg_id
       - db_source_cidr
       - dns_source_cidr
       - cpe_public_ip
@@ -76,20 +78,28 @@ variables:
     title: OCI側VCNのIPv4 CIDR
     description: "オンプレミスと重複しない/24。例: 10.246.20.0/24"
     required: true
+  connection_mode:
+    type: enum
+    title: オンプレミスへの接続方式
+    description: deferredは後日設定、existing_privateは既存DRG、ipsecはVPNを新規構築。
+    enum: [deferred, existing_private, ipsec]
+    default: ipsec
+  existing_drg_id:
+    type: string
+    title: 既存のプライベート接続先DRGのOCID
+    description: existing_privateの場合に指定します。
   db_source_cidr:
     type: string
     title: オンプレミスDBの送信元CIDR
-    description: 単一ホストなら/32。バックアップ用TCP 2484・8005を許可。
-    required: true
+    description: 接続を設定する場合に指定します。単一ホストは/32。TCP 2484・8005を許可。
   dns_source_cidr:
     type: string
     title: オンプレミスDNSの転送元CIDR
-    description: 単一サーバーなら/32。DNS用TCP・UDP 53を許可。
-    required: true
+    description: 接続を設定する場合に指定します。単一サーバーは/32。TCP・UDP 53を許可。
   cpe_public_ip:
     type: string
     title: VPN機器の固定パブリックIPv4
-    required: true
+    description: ipsecの場合に指定します。
   retention_days:
     type: integer
     title: バックアップ保持日数

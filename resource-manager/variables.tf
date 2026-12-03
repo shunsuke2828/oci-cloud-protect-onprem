@@ -47,28 +47,69 @@ variable "vcn_cidr" {
 
 variable "db_source_cidr" {
   type        = string
-  description = "VPN経由でOCIから見えるオンプレミスDBホストのIPv4 CIDR。単一ホストは/32。"
+  default     = ""
+  description = "プライベート接続経由でOCIから見えるオンプレミスDBホストのIPv4 CIDR。単一ホストは/32。"
   validation {
-    condition     = try(can(cidrnetmask(var.db_source_cidr)) && tonumber(split("/", var.db_source_cidr)[1]) > 0 && cidrhost(var.db_source_cidr, 0) == split("/", var.db_source_cidr)[0], false)
+    condition     = var.db_source_cidr == "" || try(can(cidrnetmask(var.db_source_cidr)) && tonumber(split("/", var.db_source_cidr)[1]) > 0 && cidrhost(var.db_source_cidr, 0) == split("/", var.db_source_cidr)[0], false)
     error_message = "正規化されたDB側IPv4 CIDRを指定してください。0.0.0.0/0は使用できません。"
   }
 }
 
 variable "dns_source_cidr" {
   type        = string
+  default     = ""
   description = "OCI DNSリスナーへ条件付き転送するオンプレミスDNSサーバーのIPv4 CIDR。単一サーバーは/32。"
   validation {
-    condition     = try(can(cidrnetmask(var.dns_source_cidr)) && tonumber(split("/", var.dns_source_cidr)[1]) > 0 && cidrhost(var.dns_source_cidr, 0) == split("/", var.dns_source_cidr)[0], false)
+    condition     = var.dns_source_cidr == "" || try(can(cidrnetmask(var.dns_source_cidr)) && tonumber(split("/", var.dns_source_cidr)[1]) > 0 && cidrhost(var.dns_source_cidr, 0) == split("/", var.dns_source_cidr)[0], false)
     error_message = "正規化されたDNS転送元のIPv4 CIDRを指定してください。0.0.0.0/0は使用できません。"
   }
 }
 
 variable "cpe_public_ip" {
   type        = string
+  default     = ""
   description = "オンプレミス側VPN機器のインターネット到達可能な固定IPv4アドレス。"
   validation {
-    condition     = can(cidrnetmask("${var.cpe_public_ip}/32"))
+    condition     = var.cpe_public_ip == "" || can(cidrnetmask("${var.cpe_public_ip}/32"))
     error_message = "CIDR表記やホスト名を含まないIPv4アドレスを指定してください。"
+  }
+}
+
+variable "connection_mode" {
+  type        = string
+  default     = "ipsec"
+  description = "オンプレ接続方式。deferred、existing_private、ipsecのいずれか。"
+  validation {
+    condition     = contains(["deferred", "existing_private", "ipsec"], var.connection_mode)
+    error_message = "接続方式には deferred、existing_private、ipsec のいずれかを指定してください。"
+  }
+}
+
+variable "existing_drg_id" {
+  type        = string
+  default     = ""
+  description = "existing_privateで利用する、既存の専用線またはVPNに接続済みのDRG。"
+  validation {
+    condition     = var.existing_drg_id == "" || can(regex("^ocid1[.]drg[.][a-z0-9.-]+$", var.existing_drg_id))
+    error_message = "既存DRGのOCIDを指定してください。"
+  }
+}
+
+variable "portal_enabled" {
+  type    = bool
+  default = false
+}
+
+variable "portal_onprem_cidrs" {
+  type    = list(string)
+  default = []
+  validation {
+    condition = alltrue([
+      for cidr in var.portal_onprem_cidrs : try(
+        can(cidrnetmask(cidr)) && tonumber(split("/", cidr)[1]) > 0 && cidrhost(cidr, 0) == split("/", cidr)[0], false
+      )
+    ])
+    error_message = "ポータルの送信元に正規化されたIPv4 CIDRを指定してください。0.0.0.0/0は使用できません。"
   }
 }
 

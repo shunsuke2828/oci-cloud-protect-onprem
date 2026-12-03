@@ -1,8 +1,10 @@
 locals {
-  standalone           = var.existing_subnet_id == ""
+  standalone           = var.use_managed_private_subnet ? false : var.existing_subnet_id == ""
   recovery_compartment = coalesce(var.recovery_compartment_id, var.compartment_id)
   subnet_id            = local.standalone ? oci_core_subnet.portal[0].id : var.existing_subnet_id
-  vcn_id               = local.standalone ? oci_core_vcn.portal[0].id : data.oci_core_subnet.existing[0].vcn_id
+  vcn_id = var.use_managed_private_subnet ? var.managed_vcn_id : (
+    local.standalone ? oci_core_vcn.portal[0].id : data.oci_core_subnet.existing[0].vcn_id
+  )
   ingress = merge(
     { for cidr in toset(var.viewer_cidrs) : "ui-${cidr}" => { cidr = cidr, port = 443 } },
     { for cidr in toset(var.collector_cidrs) : "collector-${cidr}" => { cidr = cidr, port = 9443 } },
@@ -11,7 +13,7 @@ locals {
 }
 
 data "oci_core_subnet" "existing" {
-  count     = local.standalone ? 0 : 1
+  count     = var.use_managed_private_subnet ? 0 : local.standalone ? 0 : 1
   subnet_id = var.existing_subnet_id
 }
 
@@ -135,7 +137,9 @@ resource "oci_core_instance" "portal" {
       error_message = "管理用のSSH公開鍵と送信元CIDRはセットで指定してください。"
     }
     precondition {
-      condition     = local.standalone ? length(local.ingress) == 0 : data.oci_core_subnet.existing[0].prohibit_public_ip_on_vnic
+      condition = var.use_managed_private_subnet ? (var.managed_vcn_id != "" && var.existing_subnet_id != "") : (
+        local.standalone ? length(local.ingress) == 0 : data.oci_core_subnet.existing[0].prohibit_public_ip_on_vnic
+      )
       error_message = "専用VCNは受信経路を開かず検証します。運用時は既存プライベートサブネットを指定してください。"
     }
     precondition {

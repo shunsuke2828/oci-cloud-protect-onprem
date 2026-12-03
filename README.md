@@ -1,6 +1,8 @@
 # オンプレミスOracle Database向け Cloud Protect導入キット
 
-既存DB 1台、顧客名義のOCIテナンシー、既存のルートベースIKEv2対応VPN機器1台を想定する。
+既存DB 1台と顧客名義のOCIテナンシーを想定する。IPSecを新設する場合は、既存のルートベースIKEv2対応VPN機器1台を使う。
+
+Cloud Protect基盤と状況ポータルをまとめて構築する場合は、[統合Resource Manager ZIP](cloud-protect-unified-resource-manager.zip)と[統合スタック手順](unified/README.md)を使う。接続方式の既定値は `deferred`。VPN機器の情報がなくてもOCI側を先行構築できる。
 
 | 担当 | 使う成果物 | 到達点 |
 | --- | --- | --- |
@@ -9,7 +11,7 @@
 | DBA | [コマンド集](dba/README.md) · [事前照会SQL](dba/preflight.sql) · [疎通確認](dba/check-network.sh) | DBの前提確認、保護登録、初回L0、復旧可能範囲を確認 |
 | 運用者 | [バックアップ状況ポータルとMCP](portal/README.md) · [ポータル用Resource Manager ZIP](portal/cloud-protect-portal-resource-manager.zip) | 実行結果とOCIの保護状態を表示し、運用者がOracle Recovery MCPで調査 |
 
-## OCI Resource Managerで使う
+## Cloud Protect基盤を個別に構築する
 
 | Cloud Protect基盤 | 状況ポータル |
 | --- | --- |

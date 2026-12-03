@@ -27,8 +27,8 @@ variable "name_prefix" {
   type    = string
   default = "cloud-protect-portal"
   validation {
-    condition     = can(regex("^[a-z][a-z0-9-]{0,28}$", var.name_prefix))
-    error_message = "リソース名接頭辞には英小文字・数字・ハイフンを指定してください。"
+    condition     = can(regex("^[a-z][a-z0-9-]{0,29}$", var.name_prefix))
+    error_message = "英小文字で始まる30文字以内のリソース名接頭辞を指定してください。"
   }
 }
 
@@ -41,6 +41,16 @@ variable "existing_subnet_id" {
   type        = string
   default     = ""
   description = "本番用の既存プライベートサブネット。空欄なら検証用の専用VCNを作成。"
+}
+
+variable "use_managed_private_subnet" {
+  type    = bool
+  default = false
+}
+
+variable "managed_vcn_id" {
+  type    = string
+  default = ""
 }
 
 variable "standalone_vcn_cidr" {
