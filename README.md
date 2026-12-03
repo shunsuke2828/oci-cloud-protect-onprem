@@ -6,8 +6,6 @@ Cloud Protect基盤と状況ポータルをまとめて構築する場合は、[
 
 [![Deploy to Oracle Cloud — Cloud Protect統合スタック](https://oci-resourcemanager-plugin.plugins.oci.oraclecloud.com/latest/deploy-to-oracle-cloud.svg)](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/shunsuke2828/oci-cloud-protect-onprem/raw/a6c75aaa719097ccba44411330d24a081a28837a/cloud-protect-unified-resource-manager.zip)
 
-別タブで開くには、ボタンを Windows・Linux では Ctrl キー、Mac では ⌘ キーを押しながらクリックする。
-
 | 担当 | 使う成果物 | 到達点 |
 | --- | --- | --- |
 | 営業・顧客担当 | Resource Managerの「変数の構成」 · [記入用Excel](onprem-discovery.xlsx) | DBの適合性、回線と保管要件、配置先、担当を整理。ExcelはOCI開設前の打合せや結果の記録にも使える |
